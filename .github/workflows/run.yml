@@ -1,0 +1,29 @@
+name: Run Startups Script
+
+on:
+  schedule:
+    - cron: '0 3 * * 0'  # كل أسبوع
+  workflow_dispatch:     # تشغيل يدوي
+
+jobs:
+  run-script:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install pandas qdrant-client sentence-transformers fastembed
+
+      - name: Run script
+        env:
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+        run: python startups_auto.py
